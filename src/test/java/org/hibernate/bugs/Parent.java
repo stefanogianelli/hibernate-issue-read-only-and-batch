@@ -24,6 +24,9 @@ public class Parent {
     @ManyToOne
     private Child lastChild;
 
+    @ManyToOne
+    private Child preferredChild;
+
     protected Parent() {
         // no-args constructor
     }
@@ -40,26 +43,31 @@ public class Parent {
         return name;
     }
 
-    public List<Child> getChildren() {
-        return children;
-    }
-
     public Parent addChild(final String childName) {
-        return addChild(new Child(childName).setParent(this));
+        final Child child = System.currentTimeMillis() % 2 == 0 ? new Female(childName) : new Male(childName);
+        return addChild(child.setParent(this));
     }
 
     public Parent addChild(final Child child) {
         children.add(child);
         lastChild = child;
+        // the first child is usually the preferred one, but for this test
+        // it just helps me to load the entities in the correct order to
+        // trigger the issue
+        if (preferredChild == null) {
+            preferredChild = child;
+        }
         return this;
-    }
-
-    public Child getLastChild() {
-        return lastChild;
     }
 
     @Override
     public String toString() {
-        return "Parent{id=%d, name='%s', lastChild='%s'}".formatted(id, name, lastChild != null ? lastChild.getName() : "N/A");
+        return "Parent{id=%d, name='%s', lastChild='%s', preferredChild='%s'}"
+            .formatted(
+                id,
+                name,
+                lastChild != null ? lastChild.getName() : "N/A",
+                preferredChild != null ? preferredChild.getName() : "N/A"
+            );
     }
 }

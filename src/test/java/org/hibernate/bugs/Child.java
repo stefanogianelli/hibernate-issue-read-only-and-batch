@@ -3,10 +3,12 @@ package org.hibernate.bugs;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.Inheritance;
 import jakarta.persistence.ManyToOne;
 
 @Entity
-public class Child {
+@Inheritance
+public abstract class Child {
 
     @Id
     @GeneratedValue
@@ -17,7 +19,7 @@ public class Child {
 
     private String name;
 
-    public Child() {
+    protected Child() {
         // no-args constructor
     }
 
@@ -27,10 +29,6 @@ public class Child {
 
     public Long getId() {
         return id;
-    }
-
-    public Parent getParent() {
-        return parent;
     }
 
     protected Child setParent(final Parent parent) {
